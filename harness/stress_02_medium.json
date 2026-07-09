@@ -1,0 +1,74 @@
+[
+  {
+    "task_id": "med_fact_1",
+    "category": "factual",
+    "prompt": "Explain the difference between authentication and authorization in computer security.",
+    "expected": "Authentication verifies identity; authorization determines what an authenticated user is allowed to access or do."
+  },
+  {
+    "task_id": "med_fact_2",
+    "category": "factual",
+    "prompt": "What is the difference between HTTP and HTTPS?",
+    "expected": "HTTPS is HTTP protected by TLS encryption and certificate-based server authentication; HTTP is plaintext."
+  },
+  {
+    "task_id": "med_math_1",
+    "category": "math",
+    "prompt": "A $150 item is marked down by 20%, then a 10% coupon is applied to the discounted price. What is the final price before tax?",
+    "expected": "$108."
+  },
+  {
+    "task_id": "med_math_2",
+    "category": "math",
+    "prompt": "A train travels 180 km in 2 hours, then 120 km in 3 hours. What is the average speed for the whole trip?",
+    "expected": "60 km/h, because it travels 300 km in 5 hours."
+  },
+  {
+    "task_id": "med_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify as positive, negative, neutral, or mixed, and justify briefly: 'The app looks beautiful, but it crashes every time I open settings.'",
+    "expected": "Mixed or negative-leaning mixed, with praise for appearance and criticism of crashes."
+  },
+  {
+    "task_id": "med_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise in no more than 12 words: A city council approved protected bike lanes on three major roads after a year-long safety study found that separating cyclists from traffic reduced severe crashes by 38 percent.",
+    "expected": "At most 12 words covering approved protected bike lanes after safety study/crash reduction."
+  },
+  {
+    "task_id": "med_sum_2",
+    "category": "summarisation",
+    "prompt": "Condense this into a single headline: Engineers announced a new desalination membrane that uses less energy than current systems and could make clean drinking water cheaper for coastal communities.",
+    "expected": "A headline about a lower-energy desalination membrane making clean water cheaper."
+  },
+  {
+    "task_id": "med_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label all named entities (person, organization, location, date) in: 'Dr. Fei-Fei Li joined Stanford University in California in 2009 and later co-founded AI4ALL.'",
+    "expected": "Person: Fei-Fei Li; Organizations: Stanford University, AI4ALL; Location: California; Date: 2009."
+  },
+  {
+    "task_id": "med_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef first_even(nums):\n    for n in nums:\n        if n % 2 == 0:\n            print(n)\n    return None",
+    "expected": "The function prints the first even value but does not return it; corrected implementation should return n when found."
+  },
+  {
+    "task_id": "med_logic_1",
+    "category": "logic",
+    "prompt": "Anna, Blake, and Cara finished a race. Anna finished before Cara. Blake did not finish first. Cara did not finish last. What is the order from first to last?",
+    "expected": "Anna, Cara, Blake."
+  },
+  {
+    "task_id": "med_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function count_words(text: str) -> dict[str, int] that lowercases words, strips punctuation at the edges, and returns word counts.",
+    "expected": "A correct function that normalizes words to lowercase, strips punctuation, skips empty strings, and counts occurrences."
+  },
+  {
+    "task_id": "med_code_2",
+    "category": "code_gen",
+    "prompt": "Write a Python function unique_preserve_order(items: list) -> list that removes duplicates while keeping the first occurrence order.",
+    "expected": "A correct function using a seen set or equivalent to keep first occurrences only."
+  }
+]

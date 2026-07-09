@@ -1,0 +1,50 @@
+[
+  {
+    "task_id": "easy_fact_1",
+    "category": "factual",
+    "prompt": "What is the main purpose of a database index?",
+    "expected": "A database index speeds lookups by storing searchable keys that point to rows, trading extra storage and write overhead for faster reads."
+  },
+  {
+    "task_id": "easy_math_1",
+    "category": "math",
+    "prompt": "A notebook costs $12. It is discounted by 25%. What is the final price before tax?",
+    "expected": "$9."
+  },
+  {
+    "task_id": "easy_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify the sentiment as positive, negative, or neutral, and justify briefly: 'The headphones sound crisp and the battery lasts all week.'",
+    "expected": "Positive, because the statement praises sound quality and battery life."
+  },
+  {
+    "task_id": "easy_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise this in one sentence: A food bank expanded its delivery program after demand rose during winter. Volunteers now bring weekly boxes of groceries to seniors who cannot easily leave home.",
+    "expected": "One sentence about a food bank expanding grocery deliveries to homebound seniors during increased winter demand."
+  },
+  {
+    "task_id": "easy_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label all named entities (person, organization, location, date) in: 'Satya Nadella spoke at Microsoft Build in Seattle on May 21, 2024.'",
+    "expected": "Person: Satya Nadella; Organization: Microsoft Build or Microsoft; Location: Seattle; Date: May 21, 2024."
+  },
+  {
+    "task_id": "easy_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef square_all(nums):\n    result = []\n    for n in nums:\n        result.append(n * n)\n    return nums",
+    "expected": "The function returns nums instead of result; corrected implementation returns result."
+  },
+  {
+    "task_id": "easy_logic_1",
+    "category": "logic",
+    "prompt": "Maya, Noah, and Omar each chose a different color: red, blue, and green. Maya did not choose red. Noah chose blue. Who chose each color?",
+    "expected": "Noah: blue; Maya: green; Omar: red."
+  },
+  {
+    "task_id": "easy_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function double_numbers(nums: list[int]) -> list[int] that returns a new list with each number doubled.",
+    "expected": "A correct Python function returning [n * 2 for n in nums] or equivalent."
+  }
+]

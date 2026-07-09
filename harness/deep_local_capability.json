@@ -1,0 +1,98 @@
+[
+  {
+    "task_id": "deep_fact_1",
+    "category": "factual",
+    "prompt": "Explain what a DNS TTL does and why setting it too high can be a problem during a server migration.",
+    "expected": "DNS TTL controls how long resolvers cache a record. A high TTL can leave clients using stale IP addresses after migration."
+  },
+  {
+    "task_id": "deep_fact_2",
+    "category": "factual",
+    "prompt": "Explain the difference between optimistic and pessimistic locking in databases.",
+    "expected": "Optimistic locking assumes conflicts are rare and checks versions at write time; pessimistic locking prevents conflicts by locking records before modification."
+  },
+  {
+    "task_id": "deep_math_1",
+    "category": "math",
+    "prompt": "A product costs $240. It is discounted 15%, then shipping adds $18, then the customer pays 8% tax on the subtotal after shipping. What is the final price?",
+    "expected": "$239.76, because 240 * 0.85 = 204, plus 18 = 222, then 8% tax makes 239.76."
+  },
+  {
+    "task_id": "deep_math_2",
+    "category": "math",
+    "prompt": "A class score is weighted 40% exams, 35% projects, and 25% participation. The scores are 82, 91, and 76 respectively. What is the final weighted score?",
+    "expected": "83.65."
+  },
+  {
+    "task_id": "deep_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify as positive, negative, neutral, or mixed, and justify briefly: 'Wonderful, the payment system failed again during checkout. Exactly what we needed.'",
+    "expected": "Negative, explicitly recognizing sarcasm about a repeated payment failure."
+  },
+  {
+    "task_id": "deep_sent_2",
+    "category": "sentiment",
+    "prompt": "Classify as positive, negative, neutral, or mixed, and justify briefly: 'The onboarding guide is clear, but the setup wizard froze twice.'",
+    "expected": "Mixed, because it praises the guide but criticizes the frozen setup wizard."
+  },
+  {
+    "task_id": "deep_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise in exactly 11 words: A logistics company reduced delivery delays by grouping nearby orders, predicting traffic bottlenecks, and automatically reassigning drivers when routes became overloaded.",
+    "expected": "Exactly 11 words covering reduced delays through grouped orders, traffic prediction, and driver reassignment."
+  },
+  {
+    "task_id": "deep_sum_2",
+    "category": "summarisation",
+    "prompt": "Summarise in exactly two bullet points: The museum digitized 80,000 photographs from its archive. Researchers can now search the collection online, but fragile negatives are still stored in a climate-controlled vault because repeated handling could damage them.",
+    "expected": "Exactly two bullet points: one about online searchable digitized photos, one about preserving fragile negatives in climate-controlled storage."
+  },
+  {
+    "task_id": "deep_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label all named entities (person, organization, location, date) in: 'On March 3, 2025, Dr. Leila Hassan from the World Health Organization met UNICEF officials in Nairobi, Kenya.'",
+    "expected": "Date: March 3, 2025; Person: Dr. Leila Hassan; Organizations: World Health Organization, UNICEF; Location: Nairobi, Kenya."
+  },
+  {
+    "task_id": "deep_ner_2",
+    "category": "ner",
+    "prompt": "Extract and label all named entities (person, organization, location, date) in: 'The Paris Agreement was adopted by UNFCCC parties in Paris on December 12, 2015.'",
+    "expected": "Organization/agreement: Paris Agreement; Organization: UNFCCC; Location: Paris; Date: December 12, 2015."
+  },
+  {
+    "task_id": "deep_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef all_positive(nums):\n    for n in nums:\n        if n > 0:\n            return True\n        return False",
+    "expected": "The function returns after checking only the first item. It should return False only after the loop, or use all(n > 0 for n in nums)."
+  },
+  {
+    "task_id": "deep_debug_2",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef append_unique(items, value):\n    if value not in items:\n        items.append(value)\n    return items.append(value)",
+    "expected": "It appends twice/returns None from list.append. Correct code should append only when missing and return the list."
+  },
+  {
+    "task_id": "deep_logic_1",
+    "category": "logic",
+    "prompt": "Four engineers, Isha, Jules, Kai, and Mina, sit in a row. Isha is left of Kai. Mina is immediately right of Jules. Kai is not at either end. Jules is not first. What is the order from left to right?",
+    "expected": "Isha, Jules, Mina, Kai."
+  },
+  {
+    "task_id": "deep_logic_2",
+    "category": "logic",
+    "prompt": "Ravi is three times as old as Nia. In 4 years, their ages will sum to 44. How old are they now?",
+    "expected": "Nia is 9 and Ravi is 27."
+  },
+  {
+    "task_id": "deep_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function rotate_left(items: list, k: int) -> list that returns a new list rotated left by k positions. k may be larger than the list length.",
+    "expected": "A correct function handling empty lists and k modulo length."
+  },
+  {
+    "task_id": "deep_code_2",
+    "category": "code_gen",
+    "prompt": "Write a Python function top_k_frequent(words: list[str], k: int) -> list[str] returning the k most frequent words, breaking ties alphabetically.",
+    "expected": "A correct function counting words and sorting by negative count then alphabetical word."
+  }
+]

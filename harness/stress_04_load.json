@@ -1,0 +1,122 @@
+[
+  {
+    "task_id": "load_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify the sentiment as positive, negative, neutral, or mixed, and justify briefly: 'The update made startup faster, but it broke my saved filters.'",
+    "expected": "Mixed, because startup improved but saved filters broke."
+  },
+  {
+    "task_id": "load_sent_2",
+    "category": "sentiment",
+    "prompt": "Classify the sentiment as positive, negative, or neutral, and justify briefly: 'The invoice was generated at 3:00 PM and emailed to accounting.'",
+    "expected": "Neutral, because it is a factual statement without opinion."
+  },
+  {
+    "task_id": "load_sent_3",
+    "category": "sentiment",
+    "prompt": "Classify the sentiment as positive, negative, or neutral, and justify briefly: 'Fantastic, another outage right before our customer demo.'",
+    "expected": "Negative, because the praise is sarcastic frustration."
+  },
+  {
+    "task_id": "load_math_1",
+    "category": "math",
+    "prompt": "A subscription costs $40 per month. The annual plan gives two months free. What is the annual cost?",
+    "expected": "$400."
+  },
+  {
+    "task_id": "load_math_2",
+    "category": "math",
+    "prompt": "A recipe for 4 people uses 300 grams of rice. How much rice is needed for 10 people?",
+    "expected": "750 grams."
+  },
+  {
+    "task_id": "load_math_3",
+    "category": "math",
+    "prompt": "A laptop price increases from $900 to $990. What is the percentage increase?",
+    "expected": "10%."
+  },
+  {
+    "task_id": "load_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label entities in: 'Taylor Swift performed at Wembley Stadium in London on June 21, 2024.'",
+    "expected": "Person: Taylor Swift; Location: Wembley Stadium, London; Date: June 21, 2024."
+  },
+  {
+    "task_id": "load_ner_2",
+    "category": "ner",
+    "prompt": "Extract and label entities in: 'OpenAI opened an office in Tokyo in 2024 with Sam Altman attending the launch.'",
+    "expected": "Organization: OpenAI; Location: Tokyo; Date: 2024; Person: Sam Altman."
+  },
+  {
+    "task_id": "load_ner_3",
+    "category": "ner",
+    "prompt": "Extract and label entities in: 'Ada Lovelace worked with Charles Babbage in London during the 1840s.'",
+    "expected": "Persons: Ada Lovelace, Charles Babbage; Location: London; Date: 1840s."
+  },
+  {
+    "task_id": "load_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function clamp(x: int, low: int, high: int) -> int that limits x to the inclusive range [low, high].",
+    "expected": "A correct clamp function returning low if x is below low, high if above high, otherwise x."
+  },
+  {
+    "task_id": "load_code_2",
+    "category": "code_gen",
+    "prompt": "Write a Python function chunk(items: list, size: int) -> list[list] that splits items into consecutive chunks of length size.",
+    "expected": "A correct list chunking function using slices or equivalent."
+  },
+  {
+    "task_id": "load_code_3",
+    "category": "code_gen",
+    "prompt": "Write a Python function has_duplicates(items: list) -> bool that returns True if any item appears more than once.",
+    "expected": "A correct function comparing length to set length or tracking seen values."
+  },
+  {
+    "task_id": "load_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef max_value(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best",
+    "expected": "Initializing best to 0 fails for all-negative lists; use nums[0], max(nums), or handle empty input explicitly."
+  },
+  {
+    "task_id": "load_debug_2",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef reverse_string(s):\n    return s.reverse()",
+    "expected": "Strings do not have reverse(); return s[::-1] or ''.join(reversed(s))."
+  },
+  {
+    "task_id": "load_fact_1",
+    "category": "factual",
+    "prompt": "What is an API rate limit?",
+    "expected": "A limit on how many requests a client can make in a time window, used to protect reliability and control usage."
+  },
+  {
+    "task_id": "load_fact_2",
+    "category": "factual",
+    "prompt": "Why do applications use message queues?",
+    "expected": "To decouple producers and consumers, buffer work, smooth spikes, and process tasks asynchronously or reliably."
+  },
+  {
+    "task_id": "load_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise in one sentence: A regional airport added electric buses between terminals, installed rooftop solar panels, and switched runway lights to LEDs as part of a plan to cut operating emissions by 45 percent by 2030.",
+    "expected": "One sentence about an airport reducing emissions with electric buses, solar panels, and LED runway lights by 2030."
+  },
+  {
+    "task_id": "load_sum_2",
+    "category": "summarisation",
+    "prompt": "Summarise in no more than 9 words: The new library program lends Wi-Fi hotspots to students who do not have reliable internet access at home.",
+    "expected": "At most 9 words about lending Wi-Fi hotspots to students."
+  },
+  {
+    "task_id": "load_logic_1",
+    "category": "logic",
+    "prompt": "Ria, Sam, and Theo each brought one fruit: apple, banana, or pear. Ria did not bring banana. Sam brought pear. Who brought each fruit?",
+    "expected": "Sam: pear; Ria: apple; Theo: banana."
+  },
+  {
+    "task_id": "load_logic_2",
+    "category": "logic",
+    "prompt": "There are three boxes: red, blue, and green. The red box is heavier than the blue box. The green box is lighter than the blue box. Which box is heaviest?",
+    "expected": "The red box is heaviest."
+  }
+]

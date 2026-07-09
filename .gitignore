@@ -1,0 +1,22 @@
+# Secrets — NEVER commit (CLAUDE.md section 9)
+.env
+*.key
+
+# Local harness workdirs
+input/
+output/
+
+# Model weights — never in git (CLAUDE.md section 10); baked at build time
+models/*
+!models/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.log

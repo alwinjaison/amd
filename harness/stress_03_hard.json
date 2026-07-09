@@ -1,0 +1,98 @@
+[
+  {
+    "task_id": "hard_fact_1",
+    "category": "factual",
+    "prompt": "Explain ACID properties in databases in concise terms.",
+    "expected": "Atomicity, Consistency, Isolation, Durability, each explained accurately and concisely."
+  },
+  {
+    "task_id": "hard_fact_2",
+    "category": "factual",
+    "prompt": "How does DNS help a browser reach a website?",
+    "expected": "DNS maps a domain name to IP address records through recursive/authoritative lookup so the browser can connect to the server."
+  },
+  {
+    "task_id": "hard_math_1",
+    "category": "math",
+    "prompt": "A class has 18 girls and 12 boys. If 5 more boys join and 3 girls leave, what percentage of the class are girls? Round to one decimal place.",
+    "expected": "15 girls and 17 boys, total 32; girls are 46.9%."
+  },
+  {
+    "task_id": "hard_math_2",
+    "category": "math",
+    "prompt": "A tank is 30% full with 90 liters of water. How many liters must be added to make it 75% full?",
+    "expected": "135 liters must be added; full capacity is 300 liters, 75% is 225 liters."
+  },
+  {
+    "task_id": "hard_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify as positive, negative, neutral, or mixed, and justify briefly: 'I expected this camera to be mediocre, but the night shots are surprisingly sharp. The menu system is still a mess.'",
+    "expected": "Mixed, because it praises night shots but criticizes the menu."
+  },
+  {
+    "task_id": "hard_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise in exactly two sentences: Hospitals are testing AI tools that draft clinical notes from doctor-patient conversations. Early pilots save physicians time, but administrators are requiring human review because transcription errors can affect patient care. Regulators are also asking vendors to document how these systems protect private health information.",
+    "expected": "Exactly two sentences covering AI clinical-note tools saving time, requiring human review due to errors, and privacy/regulatory documentation."
+  },
+  {
+    "task_id": "hard_sum_2",
+    "category": "summarisation",
+    "prompt": "Summarise for a non-technical executive in one sentence: A cache stores frequently requested data near the application so repeated reads avoid slower database queries, but stale entries must be invalidated carefully when the underlying data changes.",
+    "expected": "One executive-friendly sentence explaining cache speeds repeated reads but needs careful invalidation to avoid stale data."
+  },
+  {
+    "task_id": "hard_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label named entities (person, organization, location, date) in: 'On September 12, 1962, President John F. Kennedy delivered his moon speech at Rice University in Houston.'",
+    "expected": "Date: September 12, 1962; Person: John F. Kennedy; Organization: Rice University; Location: Houston."
+  },
+  {
+    "task_id": "hard_ner_2",
+    "category": "ner",
+    "prompt": "Extract and label named entities (person, organization, location, date) in: 'Nvidia CEO Jensen Huang met TSMC executives in Taipei during Computex 2025.'",
+    "expected": "Person: Jensen Huang; Organizations: Nvidia, TSMC, Computex; Location: Taipei; Date: 2025."
+  },
+  {
+    "task_id": "hard_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef contains_value(d, target):\n    for key in d:\n        if key == target:\n            return True\n    return False",
+    "expected": "The loop checks keys, not values; corrected implementation should compare values or use target in d.values()."
+  },
+  {
+    "task_id": "hard_debug_2",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef remove_negatives(nums):\n    for n in nums:\n        if n < 0:\n            nums.remove(n)\n    return nums",
+    "expected": "Mutating a list while iterating can skip items; corrected implementation should build a new list or iterate over a copy."
+  },
+  {
+    "task_id": "hard_logic_1",
+    "category": "logic",
+    "prompt": "Four people, Ava, Ben, Cal, and Dana, stand in a line. Ava is before Cal. Ben is immediately after Dana. Cal is not last. Dana is not first. What is the order?",
+    "expected": "Ava, Dana, Ben, Cal."
+  },
+  {
+    "task_id": "hard_logic_2",
+    "category": "logic",
+    "prompt": "Lena is twice as old as Max. In 6 years, their ages will sum to 42. How old are they now?",
+    "expected": "Max is 10 and Lena is 20."
+  },
+  {
+    "task_id": "hard_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]] that merges overlapping intervals and returns them sorted by start.",
+    "expected": "A correct interval merge implementation that sorts by start and merges overlaps."
+  },
+  {
+    "task_id": "hard_code_2",
+    "category": "code_gen",
+    "prompt": "Write a Python function is_anagram(a: str, b: str) -> bool that ignores spaces, punctuation, and case.",
+    "expected": "A correct function normalizing to alphanumeric lowercase and comparing character counts or sorted characters."
+  },
+  {
+    "task_id": "hard_code_3",
+    "category": "code_gen",
+    "prompt": "Write a Python function flatten_once(items: list) -> list that flattens only one level of nested lists.",
+    "expected": "A correct function that expands direct list elements by one level and leaves deeper nested lists intact."
+  }
+]

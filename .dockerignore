@@ -1,0 +1,14 @@
+.git
+.gitignore
+.dockerignore
+.env
+docs/
+harness/
+input/
+output/
+README.md
+CLAUDE.md
+__pycache__/
+*.pyc
+.venv/
+venv/

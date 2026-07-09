@@ -1,0 +1,74 @@
+[
+  {
+    "task_id": "tok_sum_1",
+    "category": "summarisation",
+    "prompt": "Summarise in exactly 18 words: The incident report says the deployment started at 09:00, passed automated tests, and reached 20 percent of servers by 09:18. At 09:24, support tickets began reporting login failures in Europe. Engineers rolled back the feature flag at 09:31, after which error rates returned to normal by 09:38. The root cause was a missing database index that made session lookups time out under regional traffic.",
+    "expected": "Exactly 18 words covering deployment, European login failures, rollback, recovery, and missing database index."
+  },
+  {
+    "task_id": "tok_sum_2",
+    "category": "summarisation",
+    "prompt": "Condense this customer update into three short bullets: We are migrating analytics workloads to a new warehouse over the next two weeks. Dashboard refreshes may be delayed by up to 30 minutes during the migration window. Historical exports will remain available, and no customer action is required. After migration, query latency should improve for large reports.",
+    "expected": "Three short bullets covering migration timing, possible refresh delays/no action, and improved query latency."
+  },
+  {
+    "task_id": "tok_fact_1",
+    "category": "factual",
+    "prompt": "Explain why idempotency keys are useful in payment APIs. Include the failure mode they prevent.",
+    "expected": "Idempotency keys let retries safely return the same result instead of creating duplicate charges after timeouts or network failures."
+  },
+  {
+    "task_id": "tok_fact_2",
+    "category": "factual",
+    "prompt": "Explain why a Bloom filter can have false positives but not false negatives, assuming no deletions.",
+    "expected": "Items set multiple bits. If any required bit is unset, item is definitely absent; all bits set may be caused by other items, so false positives are possible."
+  },
+  {
+    "task_id": "tok_logic_1",
+    "category": "logic",
+    "prompt": "Five tasks A, B, C, D, and E must run in order. A is before C. B is immediately after D. E is after C. D is not first. C is not last. What is one valid order?",
+    "expected": "One valid order is A, D, B, C, E."
+  },
+  {
+    "task_id": "tok_logic_2",
+    "category": "logic",
+    "prompt": "Three services, auth, billing, and search, each failed in a different minute: 10:01, 10:02, 10:03. Auth failed before search. Billing did not fail last. Search did not fail at 10:02. Which service failed at each time?",
+    "expected": "Billing 10:01, auth 10:02, search 10:03."
+  },
+  {
+    "task_id": "tok_debug_1",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef normalize_email(email):\n    name, domain = email.split('@')\n    return name.strip().lower() + '@' + domain.strip()",
+    "expected": "The domain is not lowercased. Correct code should lowercase both local/domain if requested or at least domain; robust code handles one '@'."
+  },
+  {
+    "task_id": "tok_debug_2",
+    "category": "code_debug",
+    "prompt": "Identify the bug and provide the corrected implementation:\n\ndef safe_divide(a, b):\n    try:\n        return a / b\n    except Exception:\n        pass",
+    "expected": "It silently returns None on errors. Correct implementation should handle ZeroDivisionError explicitly and return/raise a clear value."
+  },
+  {
+    "task_id": "tok_code_1",
+    "category": "code_gen",
+    "prompt": "Write a Python function parse_kv(lines: list[str]) -> dict[str, str] that parses lines like 'key=value', strips spaces around keys and values, and ignores blank lines or lines without '='.",
+    "expected": "A correct parser splitting on the first equals sign, stripping whitespace, ignoring blank/invalid lines."
+  },
+  {
+    "task_id": "tok_code_2",
+    "category": "code_gen",
+    "prompt": "Write a Python function moving_average(nums: list[float], window: int) -> list[float] that returns the average for each complete sliding window.",
+    "expected": "A correct sliding-window average over complete windows only."
+  },
+  {
+    "task_id": "tok_ner_1",
+    "category": "ner",
+    "prompt": "Extract and label entities from this support note: 'Maria Chen from Acme Robotics opened ticket INC-1042 in Berlin on January 9, 2026 after AWS latency affected the checkout service.'",
+    "expected": "Person: Maria Chen; Organization: Acme Robotics, AWS; Location: Berlin; Date: January 9, 2026. Ticket ID may be included separately but should not replace required entity labels."
+  },
+  {
+    "task_id": "tok_sent_1",
+    "category": "sentiment",
+    "prompt": "Classify sentiment as positive, negative, neutral, or mixed, and justify briefly: 'The replacement arrived quickly and works fine, although needing a replacement at all was annoying.'",
+    "expected": "Mixed, because replacement speed/function is positive but needing replacement was annoying."
+  }
+]
