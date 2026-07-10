@@ -62,7 +62,7 @@ ROLE_BY_CATEGORY = {
 }
 
 # --- Local model (zero-token path, baked into the image) --------------------
-LOCAL_MODEL_PATH = os.environ.get("LOCAL_MODEL_PATH", "/models/local.gguf")
+LOCAL_MODEL_PATH = os.environ.get("LOCAL_MODEL_PATH", "/models/qwen2.5-3b-instruct-q4_k_m.gguf")
 LOCAL_CONTEXT_SIZE = 4096
 LOCAL_MAX_SECONDS = 30  # per-task local generation budget before falling through
 # Grading env is 2 vCPU (official, 2026-07-08). More threads than cores = thrashing.

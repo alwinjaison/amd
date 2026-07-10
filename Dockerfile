@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Bake the local model weights into the image so the local SLM path is always
 # available in the offline grading container.
 COPY src/ src/
-COPY models/ models/
+COPY models/ /models/
 
 # Contract: reads /input/tasks.json, writes /output/results.json, exits 0.
 # All config (FIREWORKS_API_KEY, FIREWORKS_BASE_URL, ALLOWED_MODELS) is
