@@ -82,24 +82,12 @@ async def try_local(decision: Route, prompt: str, budget: Budget) -> str | None:
         log(f"degrade: {budget.left():.0f}s left (local avg {budget.local_avg:.0f}s) -> remote")
         return None
     started = time.monotonic()
-    if category == "sentiment":
-        candidate = await asyncio.to_thread(
-            local.generate_consensus, system_for(category, local=True), prompt, 60,
-            3, 0.7, budget.allows_local)
-    else:
-        candidate = await asyncio.to_thread(
-            local.generate, system_for(category, local=True), prompt, decision.max_tokens,
-            budget.allows_local)  # re-checked at lock acquisition — queue wait eats budget
+    candidate = await asyncio.to_thread(
+        local.generate, system_for(category, local=True), prompt, decision.max_tokens,
+        budget.allows_local)  # re-checked at lock acquisition — queue wait eats budget
     budget.record_local(time.monotonic() - started)
     if candidate is None:
         return None
-        
-    if category == "factual":
-        lowered = candidate.lower()
-        refusals = ["i don't know", "i do not know", "unable to answer", "cannot determine", "sorry,"]
-        if any(r in lowered for r in refusals) or len(candidate) < 2:
-            return None
-
     if category in config.LOCAL_VERIFIED_CATEGORIES:
         return candidate if candidate and solvers.code_runs(candidate) else None
     return candidate

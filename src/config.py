@@ -81,7 +81,7 @@ LOCAL_TIME_RESERVE_SECONDS = 30  # slack kept for remote fallback + final flush
 # from optimistic local answers. Env-overridable (comma-separated) for later
 # calibration runs after deterministic validators are added.
 LOCAL_CATEGORIES = set(filter(None, os.environ.get(
-    "LOCAL_CATEGORIES", "factual,sentiment").split(",")))
+    "LOCAL_CATEGORIES", "factual").split(",")))
 # Categories where a local attempt is kept only if it passes verification.
 LOCAL_VERIFIED_CATEGORIES = set(filter(None, os.environ.get(
     "LOCAL_VERIFIED_CATEGORIES", "code_debug,code_gen").split(",")))
