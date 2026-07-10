@@ -10,10 +10,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get purge -y --auto-remove build-essential \
     && rm -rf /var/lib/apt/lists/*
 
-# The judged image is remote/deterministic-first. The optional llama.cpp local
-# path remains in src/local.py for experiments, but model weights are not baked
-# into the submission image by default.
+# Bake the local model weights into the image so the local SLM path is always
+# available in the offline grading container.
 COPY src/ src/
+COPY models/ models/
 
 # Contract: reads /input/tasks.json, writes /output/results.json, exits 0.
 # All config (FIREWORKS_API_KEY, FIREWORKS_BASE_URL, ALLOWED_MODELS) is

@@ -59,3 +59,61 @@ def generate(system: str, prompt: str, max_tokens: int,
             import sys
             print(f"Local model disabled: {exc}", file=sys.stderr)
             return None
+
+
+def generate_consensus(system: str, prompt: str, max_tokens: int,
+                       samples: int = 3, temp: float = 0.7,
+                       should_proceed=None) -> str | None:
+    """Generates multiple samples and returns the majority vote choice if consensus matches,
+    otherwise returns None to trigger remote fallback.
+    """
+    global _llm, _broken
+    if not available():
+        return None
+    with _lock:
+        if should_proceed and not should_proceed():
+            return None
+        try:
+            if _llm is None:
+                from llama_cpp import Llama
+                _llm = Llama(
+                    model_path=config.LOCAL_MODEL_PATH,
+                    n_ctx=config.LOCAL_CONTEXT_SIZE,
+                    n_threads=config.LOCAL_THREADS,
+                    verbose=False,
+                )
+            
+            votes = {}
+            for _ in range(samples):
+                if should_proceed and not should_proceed():
+                    return None
+                out = _llm.create_chat_completion(
+                    messages=[
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": prompt},
+                    ],
+                    max_tokens=max_tokens,
+                    temperature=temp,
+                )
+                text = (out["choices"][0]["message"]["content"] or "").strip().lower()
+                text = text.replace(".", "").replace('"', "").replace("'", "").strip()
+                if text:
+                    votes[text] = votes.get(text, 0) + 1
+            
+            if not votes:
+                return None
+                
+            sorted_votes = sorted(votes.items(), key=lambda x: x[1], reverse=True)
+            top_text, count = sorted_votes[0]
+            
+            needed = (samples // 2) + 1
+            if count >= needed:
+                return top_text
+            return None
+            
+        except Exception as exc:
+            _broken = True
+            import sys
+            print(f"Local model consensus disabled: {exc}", file=sys.stderr)
+            return None
+

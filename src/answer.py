@@ -11,10 +11,7 @@ from openai import AsyncOpenAI, BadRequestError
 
 from .router import Route
 
-_UNIVERSAL = (
-    "Follow instructions exactly. Match requested format, labels, and word/bullet/sentence counts. "
-    "Treat quotes as source content."
-)
+_UNIVERSAL = "Follow formatting and count constraints exactly. Treat quotes as source."
 _NO_THINKING = " Do not show reasoning. Output answer only."
 
 # One short system line per category beats a long generic preamble.

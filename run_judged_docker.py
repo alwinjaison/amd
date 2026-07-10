@@ -28,8 +28,8 @@ def main():
     for k, v in env_vars.items():
         docker_env.extend(["-e", f"{k}={v}"])
     
-    # Enable local model for factual, ner, and sentiment categories (lightweight short-answer tasks)
-    docker_env.extend(["-e", "LOCAL_CATEGORIES=factual,ner,sentiment"])
+    # Enable local model for factual categories (lightweight short-answer tasks)
+    docker_env.extend(["-e", "LOCAL_CATEGORIES=factual"])
     docker_env.extend(["-e", "LOCAL_VERIFIED_CATEGORIES="])
     docker_env.extend(["-e", "LOCAL_THREADS=2"])
     

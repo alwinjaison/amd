@@ -10,43 +10,81 @@ from dataclasses import dataclass
 
 from . import config
 
-# First match wins. Heuristics over the 8 categories in docs/instructions.md —
-# refine these against harness/eval_tasks.json and real task phrasing.
+_KEYWORDS = {
+    "code_debug": [
+        r"\b(fix|debug|find the bug|what'?s wrong|why (does|is)n'?t|error in)\b.*\bcode\b",
+        r"\bbug\b", r"\bdebug\b", r"\bfix (this|the|my) (code|function|snippet|program)\b",
+        r"\bwhy (does|is)n'?t (this|it|my)\b", r"\bcorrect(ed)? (version|implementation)\b",
+        r"\btraceback\b", r"\bstack ?trace\b", r"\bthrows? an? (error|exception)\b",
+        r"\bwhat (did i do wrong|went wrong)\b", r"\b(runs?|loops?) forever\b",
+        r"\binfinite loop\b", r"\breturns? \w+ instead\b", r"\btell me why\b",
+    ],
+    "code_gen": [
+        r"\b(write|create|produce|build|give me|need|implement) (a|an|me a)?\s?(\w+\s)?(function|program|script|method|class|routine)\b",
+        r"\bimplement (a |an |the )?\w+", r"\bgenerate (code|a function)\b", r"\bcode that\b",
+        r"\bfunction (that|to)\b", r"\bscript (that|to)\b", r"\bmethod (that|to)\b",
+    ],
+    "sentiment": [
+        r"\bsentiment\b", r"\bpositive or negative\b", r"\bpositive, negative\b",
+        r"\bclassify the (tone|emotion|sentiment)\b", r"\bis this (review|tweet|comment)\b",
+        r"\b(positive|negative|neutral)\s+sentiment\b",
+        r"\bemotional tone\b", r"\btone of (this|the|that)\b", r"\bhow (positive|negative)\b",
+        r"\b(mood|emotion|attitude) of (this|the|that)\b", r"\b(happy|upset|angry|sad) or\b",
+        r"\brate the (mood|tone|sentiment)\b",
+    ],
+    "summarisation": [
+        r"\bsummari[sz]e\b", r"\bsummary\b", r"\btl;?dr\b", r"\bcondense\b",
+        r"\bin (one|a single|two|three) sentences?\b", r"\bin \d+ words?\b",
+        r"\bshorten\b", r"\bkey points\b", r"\bthe gist\b", r"\bboil .* down\b",
+        r"\bmain (idea|point|takeaway)", r"\bin a (single|one) line\b",
+    ],
+    "ner": [
+        r"\bnamed entit", r"\bextract (all )?(the )?(entit|name|person|organi|location|date)",
+        r"\blist (all )?(the )?(people|organi[sz]ations?|locations?|dates?)\b",
+        r"\bidentify (the )?(person|org|location|date|entit)",
+        r"\b(person|org|organization|location|date)\s*[:=]",
+        r"\b(mentioned|named) in (this|the|below)", r"\bpull out (every|all|the)\b",
+        r"\b(company|people|place|person) names?\b", r"\bwho and what\b",
+    ],
+    "logic": [
+        r"\bpuzzle\b", r"\bwho (owns|sits|lives|drinks|chose|brought)\b",
+        r"\bif and only if\b", r"\bexactly one\b", r"\bat least one\b",
+        r"\beach (person|house|box|day)\b.*\b(exactly|only|one)\b",
+        r"\bconstraints?\b", r"\bdeduce\b", r"\blogically\b",
+        r"\bthe following (clues|facts|statements)\b",
+        r"\beach (have|has|own|owns|is|are)? ?a different\b",
+        r"\bif all \w+ are\b", r"\b(definitely|necessarily) (true|follows?|a)\b",
+    ],
+    "math": [
+        r"\bcalculate\b", r"\bcompute\b", r"\bhow (much|many)\b", r"\bpercent",
+        r"\b\d+\s*%", r"\bsum of\b", r"\baverage\b", r"\bprojection\b",
+        r"\bwhat is \d", r"\b\d+\s*[+\-*/x×÷]\s*\d+", r"\bsolve for\b",
+        r"\btotal (cost|price|amount)\b", r"\bround(ed)?\b", r"\bdecimal (place|point)",
+        r"\bratio\b", r"\b\d+\s*:\s*\d+", r"\b(interest|discount)\b",
+        r"\bfind the (largest|smallest|value|angle|area|sum|total)\b",
+    ],
+    "factual": [
+        r"\bwhat is\b", r"\bwhat are\b", r"\bwho (was|were)\b", r"\bwhen (did|was)\b",
+        r"\bwhere (is|was)\b", r"\bwhy (is|do|does)\b", r"\bhow (do|does)\b",
+        r"\bexplain\b", r"\bdefine\b", r"\bdescribe\b", r"\bwhat does .* mean\b",
+        r"\btell me about\b", r"\bgive an overview\b", r"\bdifference(s)? between\b",
+    ],
+}
+
+_PRIORITY = [
+    "code_debug",
+    "code_gen",
+    "sentiment",
+    "ner",
+    "summarisation",
+    "logic",
+    "math",
+    "factual",
+]
+
 _CATEGORY_PATTERNS: list[tuple[str, re.Pattern]] = [
-    ("code_debug", re.compile(
-        r"\b(bug|debug|fix (the|this|its)?\s*(code|bug)?|error in the code|doesn'?t behave|"
-        r"does not behave|docstring promises|make it honest|snippet doesn'?t|first summari[sz]e .* then fix)\b",
-        re.I)),
-    ("code_gen", re.compile(
-        r"\b(write|implement|create) (a |an )?(python )?(function|class|program|script|utility)\b|"
-        r"\b(python utility|utility called|function (called|named)|called\s+[a-zA-Z_]\w*)\b",
-        re.I)),
-    ("sentiment", re.compile(
-        r"\bsentiment\b|\bclassify\b.*\b(positive|negative|neutral|mixed)\b|"
-        r"\b(happy|unhappy|indifferent)\b|\bflag this feedback\b|\bcustomer wrote\b",
-        re.I)),
-    ("summarisation", re.compile(
-        r"\b(summari[sz]e|condense|tl;?dr|boil .* down|compress|headline|single crisp line)\b",
-        re.I)),
-    ("ner", re.compile(
-        r"\bnamed entit|\bentit(y|ies)\b|extract .*(person|organi[sz]ation|location|date)|"
-        r"\blist every (person|company|place|calendar reference)|\bperson, company, place\b|"
-        r"\bpeople, compan(y|ies), places?\b",
-        re.I)),
-    ("logic", re.compile(
-        r"\b(puzzle|deduce|constraints?|who (is|owns|sits|lives)|who chose|who brought|"
-        r"each (chose|brought|failed)|different (color|minute|fruit)|valid order|must run in order|"
-        r"which service|failed before|seat(ed|ing)?|sits?|in a row|the order|"
-        r"comes (before|after)|is (before|after)|immediately (after|before)|heavier than|"
-        r"lighter than|heaviest|twice as old|three times as old|how old (are|is)|"
-        r"lockers?|runners?|finished a race|cars? .* line|knights?|knaves?|square table|"
-        r"left hand|right hand|scheduled?|must be scheduled|all conditions)\b",
-        re.I)),
-    ("math", re.compile(r"\b(calculate|how (much|many)|percent(age)?|discount|tax|price|cost|average|perimeter|area|sum of|grows?|speed|km/h|mph|weighted score|plus)\b|\d+\s*[-+*/%]\s*\d+|\d+%", re.I)),
-    ("factual", re.compile(
-        r"\b(what (is|are|causes)|why|explain|define|describe|difference between|"
-        r"purpose of|how (does|do|did)|name the|what year|when did)\b",
-        re.I)),
+    (cat, re.compile("|".join(_KEYWORDS[cat]), re.I))
+    for cat in _PRIORITY
 ]
 
 

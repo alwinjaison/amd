@@ -25,9 +25,10 @@ def main():
     # Run the container script and capture output
     process = subprocess.run(
         ["python", str(run_script)],
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        encoding="utf-8"
+        errors="replace"
     )
     
     elapsed = time.monotonic() - start_time
@@ -58,9 +59,10 @@ def main():
     eval_process = subprocess.run(
         [str(repo_root / ".venv" / "Scripts" / "python.exe"), "harness/evaluate.py", "harness/eval_tasks.json", "output/results.json"],
         env=env,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         text=True,
-        encoding="utf-8"
+        errors="replace"
     )
     
     eval_output = eval_process.stdout + eval_process.stderr
