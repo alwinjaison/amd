@@ -9,6 +9,7 @@ import re
 
 from openai import AsyncOpenAI, BadRequestError
 
+from . import config
 from .router import Route
 
 _UNIVERSAL = "Follow formatting and count constraints exactly. Treat quotes as source."
@@ -70,3 +71,49 @@ async def generate(client: AsyncOpenAI, route: Route, prompt: str) -> tuple[str,
         except BadRequestError:
             _reasoning_param_ok[route.model] = False
     return _unpack(await client.chat.completions.create(**kwargs))
+
+
+def _verification_prompt(category: str, prompt: str, answer: str) -> str:
+    if category == "math":
+        return f"Task: {prompt}\nAnswer: {answer}\nCorrect? Reply OK or corrected final answer only."
+    if category == "ner":
+        return (
+            "Check entity labels only. Required labels: Person, Organization, Location, Date.\n"
+            f"Task: {prompt}\nAnswer:\n{answer}\nReply OK or corrected labels only."
+        )
+    if category in {"code_debug", "code_gen"}:
+        return f"Task: {prompt}\nAnswer:\n{answer}\nReply OK or corrected Python answer only."
+    if category == "summarisation":
+        return f"Task: {prompt}\nAnswer: {answer}\nReply OK or corrected summary only."
+    return f"Task: {prompt}\nAnswer: {answer}\nReply OK if correct; otherwise corrected answer only."
+
+
+async def verify_answer(client: AsyncOpenAI, route: Route, prompt: str,
+                        answer: str) -> tuple[str, dict, bool]:
+    """Risk-gated remote audit. Returns (possibly_corrected_answer, usage, changed)."""
+    kwargs = dict(
+        model=route.model,
+        messages=[
+            {"role": "system", "content": "Verifier. No reasoning. Reply exactly OK or corrected answer only."},
+            {"role": "user", "content": _verification_prompt(route.category, prompt, answer)},
+        ],
+        max_tokens=config.VERIFY_MAX_TOKENS_BY_CATEGORY.get(
+            route.category, config.VERIFY_MAX_TOKENS_BY_CATEGORY["unknown"]),
+        temperature=0,
+    )
+    if _reasoning_param_ok.get(route.model, True):
+        try:
+            response = await client.chat.completions.create(
+                **kwargs, extra_body={"reasoning_effort": "none"})
+            _reasoning_param_ok[route.model] = True
+            text, usage = _unpack(response)
+        except BadRequestError:
+            _reasoning_param_ok[route.model] = False
+            text, usage = _unpack(await client.chat.completions.create(**kwargs))
+    else:
+        text, usage = _unpack(await client.chat.completions.create(**kwargs))
+
+    normalized = text.strip()
+    if not normalized or normalized.upper().startswith("OK"):
+        return answer, usage, False
+    return normalized, usage, True

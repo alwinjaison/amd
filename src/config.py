@@ -34,6 +34,28 @@ REQUEST_TIMEOUT_SECONDS = int(os.environ.get("REQUEST_TIMEOUT_SECONDS", "60"))
 MAX_RETRIES = 1  # bounded — retries eat the runtime budget
 MAX_RATE_LIMIT_RETRIES = 4  # 429s are transient; retried with short sleeps
 
+# --- Selective answer verification ----------------------------------------
+# off: never spend remote tokens verifying free answers. This is the default
+# because only Fireworks tokens are counted, while deterministic/local answers
+# are zero-token under the judging proxy.
+# selective: audit risky free answers only (local model answers + brittle NER).
+# strict: audit every free answer except deterministic math/code with validators.
+VERIFY_MODE = os.environ.get("VERIFY_MODE", "off").strip().lower()
+VERIFY_CATEGORIES = set(filter(None, os.environ.get(
+    "VERIFY_CATEGORIES", "ner").split(",")))
+VERIFY_LOCAL = os.environ.get("VERIFY_LOCAL", "1") not in {"0", "false", "False"}
+VERIFY_MAX_TOKENS_BY_CATEGORY = {
+    "factual": 90,
+    "math": 50,
+    "sentiment": 35,
+    "summarisation": 90,
+    "ner": 140,
+    "code_debug": 260,
+    "logic": 120,
+    "code_gen": 260,
+    "unknown": 120,
+}
+
 # --- Remote model roles (CLAUDE.md section 5 table) -------------------------
 # Matched as substrings against ALLOWED_MODELS at runtime, first hit wins.
 # Primary patterns are the published eval models; the later patterns only

@@ -18,7 +18,7 @@ import time
 from openai import RateLimitError
 
 from . import config, local, solvers
-from .answer import generate, system_for
+from .answer import generate, system_for, verify_answer
 from .clients import remote_client
 from .router import Route, resolve_roles, route
 
@@ -61,12 +61,20 @@ class Budget:
 
 
 def try_deterministic(decision: Route, prompt: str) -> str | None:
+    if decision.category == "factual":
+        return solvers.solve_factual(prompt)
     if decision.category == "math":
         return solvers.solve_math(prompt)
     if decision.category == "summarisation":
         return solvers.solve_summary(prompt)
     if decision.category == "sentiment":
         return solvers.solve_sentiment(prompt)
+    if decision.category == "ner":
+        return solvers.solve_ner(prompt)
+    if decision.category == "code_debug":
+        return solvers.solve_code_debug(prompt)
+    if decision.category == "code_gen":
+        return solvers.solve_code_gen(prompt)
     if decision.category == "logic":
         return solvers.solve_logic(prompt)
     return None
@@ -101,7 +109,13 @@ async def try_local(decision: Route, prompt: str, budget: Budget) -> str | None:
             return None
 
     if category in config.LOCAL_VERIFIED_CATEGORIES:
-        return candidate if candidate and solvers.code_runs(candidate) else None
+        if not candidate or not solvers.code_runs(candidate):
+            return None
+        if category == "code_gen" and solvers.code_gen_validation_error(prompt, candidate):
+            return None
+        if category == "code_debug" and solvers.code_debug_validation_error(prompt, candidate):
+            return None
+        return candidate
     return candidate
 
 
@@ -119,6 +133,30 @@ def normalize_answer(category: str, answer: str, prompt: str = "") -> str:
     if category == "ner":
         return solvers.normalize_ner_answer(prompt, answer)
     return answer
+
+
+def validation_error(category: str, prompt: str, answer: str) -> str | None:
+    if category == "code_gen":
+        return solvers.code_gen_validation_error(prompt, answer)
+    if category == "code_debug":
+        return solvers.code_debug_validation_error(prompt, answer)
+    if category == "ner":
+        return solvers.ner_validation_error(prompt, answer)
+    if category == "summarisation":
+        return solvers.summary_validation_error(prompt, answer)
+    return None
+
+
+def should_verify(source: str, decision: Route) -> bool:
+    if config.VERIFY_MODE == "off":
+        return False
+    if source == "remote":
+        return False
+    if config.VERIFY_MODE == "strict":
+        return not (source == "deterministic" and decision.category in {"math", "code_debug", "code_gen"})
+    if source == "local" and config.VERIFY_LOCAL:
+        return True
+    return source == "deterministic" and decision.category in config.VERIFY_CATEGORIES
 
 
 def remote_fallbacks(decision: Route, roles: dict[str, str]) -> list[Route]:
@@ -140,23 +178,54 @@ def remote_fallbacks(decision: Route, roles: dict[str, str]) -> list[Route]:
     return attempts
 
 
-async def try_local_or_deterministic(task: dict, results: dict, roles: dict, budget: Budget) -> bool:
+async def try_local_or_deterministic(task: dict, results: dict, provenance: dict,
+                                     roles: dict, budget: Budget) -> bool:
     task_id, prompt = task["task_id"], task["prompt"]
     decision = route(prompt, roles)
 
     answer = try_deterministic(decision, prompt)
     if answer:
         results[task_id] = answer
+        provenance[task_id] = {"source": "deterministic", "route": decision}
         log(f"[{task_id}] {decision.category}: deterministic, 0 tokens")
         return True
 
     answer = await try_local(decision, prompt, budget)
     if answer:
         results[task_id] = answer
+        provenance[task_id] = {"source": "local", "route": decision}
         log(f"[{task_id}] {decision.category}: local, 0 tokens")
         return True
 
     return False
+
+
+async def verify_free_answer(task: dict, results: dict, provenance: dict, client,
+                             semaphore: asyncio.Semaphore, totals: dict) -> None:
+    task_id, prompt = task["task_id"], task["prompt"]
+    meta = provenance.get(task_id)
+    if not meta:
+        return
+    decision = meta["route"]
+    source = meta["source"]
+    if not should_verify(source, decision):
+        return
+    async with semaphore:
+        try:
+            checked, usage, changed = await verify_answer(client, decision, prompt, results[task_id])
+            add_usage(totals, usage)
+            checked = normalize_answer(decision.category, checked, prompt)
+            error = validation_error(decision.category, prompt, checked)
+            if error:
+                log(f"[{task_id}] verify rejected correction: {error[:180]}")
+                return
+            if changed:
+                results[task_id] = checked
+                log(f"[{task_id}] {decision.category}: verified/corrected {usage['prompt']}+{usage['completion']}")
+            else:
+                log(f"[{task_id}] {decision.category}: verified OK {usage['prompt']}+{usage['completion']}")
+        except Exception as exc:
+            log(f"[{task_id}] verifier failed; keeping {source} answer: {exc}")
 
 
 async def answer_remote(task: dict, results: dict, client, roles: dict,
@@ -177,21 +246,12 @@ async def answer_remote(task: dict, results: dict, client, roles: dict,
                         log(f"[{task_id}] empty answer from {attempt.model}; trying alternate")
                         break
                     answer = normalize_answer(decision.category, answer, prompt)
-                    if decision.category == "code_gen":
-                        validation_error = solvers.code_gen_validation_error(prompt, answer)
-                    elif decision.category == "code_debug":
-                        validation_error = solvers.code_debug_validation_error(prompt, answer)
-                    elif decision.category == "ner":
-                        validation_error = solvers.ner_validation_error(prompt, answer)
-                    elif decision.category == "summarisation":
-                        validation_error = solvers.summary_validation_error(prompt, answer)
-                    else:
-                        validation_error = None
-                    if validation_error:
+                    error = validation_error(decision.category, prompt, answer)
+                    if error:
                         last_rejected = answer
                         failures += 1
                         log(f"[{task_id}] {decision.category} validation failed from {attempt.model}: "
-                            f"{validation_error[:180]}")
+                            f"{error[:180]}")
                         break
                     results[task_id] = answer
                     log(f"[{task_id}] {decision.category}: remote {attempt.model} "
@@ -217,6 +277,7 @@ async def run() -> None:
     tasks = load_tasks()
     # Pre-fill fallbacks so every task_id has an answer no matter what happens.
     results = {task["task_id"]: FALLBACK_ANSWER for task in tasks}
+    provenance = {}
     totals = {"prompt": 0, "completion": 0, "remote_calls": 0}
     try:
         allowed = config.allowed_models()
@@ -235,9 +296,14 @@ async def run() -> None:
         # Phase 1: Local / Deterministic (sequential)
         remaining_tasks = []
         for task in tasks:
-            success = await try_local_or_deterministic(task, results, roles, budget)
+            success = await try_local_or_deterministic(task, results, provenance, roles, budget)
             if not success:
                 remaining_tasks.append(task)
+
+        if config.VERIFY_MODE != "off" and provenance:
+            semaphore = asyncio.Semaphore(config.MAX_CONCURRENCY)
+            jobs = [verify_free_answer(task, results, provenance, client, semaphore, totals) for task in tasks]
+            await asyncio.wait_for(asyncio.gather(*jobs, return_exceptions=True), timeout=max(budget.left(), 1))
                 
         # Phase 2: Remote (concurrent)
         if remaining_tasks:

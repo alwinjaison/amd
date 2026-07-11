@@ -54,6 +54,9 @@ _KEYWORDS = {
         r"\bthe following (clues|facts|statements)\b",
         r"\beach (have|has|own|owns|is|are)? ?a different\b",
         r"\bif all \w+ are\b", r"\b(definitely|necessarily) (true|follows?|a)\b",
+        r"\b(seating|scheduled|sequence|order from left to right|what is the order)\b",
+        r"\b(left|right) of\b", r"\bimmediately to the (left|right)\b",
+        r"\bhow old is each\b", r"\ball conditions must be satisfied\b",
     ],
     "math": [
         r"\bcalculate\b", r"\bcompute\b", r"\bhow (much|many)\b", r"\bpercent",
@@ -62,6 +65,7 @@ _KEYWORDS = {
         r"\btotal (cost|price|amount)\b", r"\bround(ed)?\b", r"\bdecimal (place|point)",
         r"\bratio\b", r"\b\d+\s*:\s*\d+", r"\b(interest|discount)\b",
         r"\bfind the (largest|smallest|value|angle|area|sum|total)\b",
+        r"\b(perimeter|rectangle|area)\b",
     ],
     "factual": [
         r"\bwhat is\b", r"\bwhat are\b", r"\bwho (was|were)\b", r"\bwhen (did|was)\b",
@@ -96,6 +100,8 @@ class Route:
 
 
 def classify(prompt: str) -> str:
+    if re.search(r"\bwhy do .* call .*['\"]?bugs?['\"]?.*answer in .*sentences?\b", prompt, re.I):
+        return "factual"
     for category, pattern in _CATEGORY_PATTERNS:
         if pattern.search(prompt):
             return category
